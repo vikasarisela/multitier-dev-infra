@@ -89,7 +89,7 @@ resource "aws_instance" "rabbitmq" {
   subnet_id =  local.database_subnet_id
   vpc_security_group_ids = [local.rabbimq_sg_id]
   tags = merge(local.common_tags, {
-    Name = "${local.common_name_suffix}-redis"
+    Name = "${local.common_name_suffix}-rabbitmq"
   })
 }
 
