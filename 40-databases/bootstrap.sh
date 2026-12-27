@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-COMPONENT="$1"
+COMPONENT="$0"
 
 if [ -z "$COMPONENT" ]; then
   echo "Usage: $0 <component>"
