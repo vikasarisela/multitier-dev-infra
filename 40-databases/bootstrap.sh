@@ -1,10 +1,10 @@
 #!/bin/bash
 set -e
 
-COMPONENT="$0"
+COMPONENT="$1"
 
 if [ -z "$COMPONENT" ]; then
-  echo "Usage: $0 <component>"
+  echo "Usage....................../////////////: $0 <component>"
   exit 1
 fi
 
