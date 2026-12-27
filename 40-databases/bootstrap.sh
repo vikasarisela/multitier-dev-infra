@@ -20,7 +20,7 @@ sudo -E ansible-pull \
   -e "component=$COMPONENT"
 
 
-# sudo -E ansible-pull -d /opt/roboshop/ansible/repo -U "https://github.com/vikasarisela/ansible-roles-multitier.git" -i inventory.ini main.yaml -e "component=$COMPONENT"
+# sudo -E ansible-pull -d /opt/roboshop/ansible/repo -U "https://github.com/vikasarisela/ansible-roles-multitier.git" -i inventory.ini main.yaml -e "'component=$COMPONENT'"
 # • sudo -E:
 # 	• sudo runs ansible-pull as the root user so it has permission to create folders under /opt, install packages, and restart services.
 # 	• -E (--preserve-env) tells sudo to keep the environment variables you exported right before it (specifically ANSIBLE_LOG_PATH=/var/log/ansible.log), which sudo would otherwise strip out for security.
