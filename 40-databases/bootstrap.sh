@@ -18,5 +18,5 @@ sudo -E ansible-pull \
   -U "https://github.com/vikasarisela/ansible-roles-multitier.git" \
   -i inventory.ini \
   main.yaml \
-  -e "component=$COMPONENT" "env=$ENVIRONMENT"
-
+  -e "component=$COMPONENT" \
+  -e "env=$ENVIRONMENT"
