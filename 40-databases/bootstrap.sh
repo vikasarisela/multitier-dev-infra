@@ -36,5 +36,5 @@ sudo -E ansible-pull \
 # 	• Points Ansible to your repo's inventory.ini file so it finds groups like [mongodb] and loads any matching group_vars/.
 # • main.yaml:
 # 	• The root playbook file inside your repository that Ansible executes.
-# • -e "component=$COMPONENT":
+# • -e "component='$COMPONENT'":
 # 	• Passes an extra variable (component=mongodb) into main.yaml so hosts: "{{ component }}" and roles: ["{{ component }}"] target only that microservice.
