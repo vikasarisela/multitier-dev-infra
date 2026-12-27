@@ -171,7 +171,7 @@ resource "terraform_data" "mysql" {
       "sudo mkdir -p /opt/roboshop/ansible",
       "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
       "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
-      "sudo /opt/roboshop/ansible/bootstrap.sh 'mysql' 'dev'"
+      "sudo /opt/roboshop/ansible/bootstrap.sh mysql dev"
      ]
   }
 
