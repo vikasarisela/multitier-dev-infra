@@ -10,7 +10,7 @@ if [ -z "$COMPONENT" ]; then
   exit 1
 fi
 
-sudo dnf install -y git ansible
+sudo dnf install -y git ansible python3-boto3 python3-botocore
 
 export ANSIBLE_LOG_PATH=/var/log/ansible.log
 sudo -E ansible-pull \
