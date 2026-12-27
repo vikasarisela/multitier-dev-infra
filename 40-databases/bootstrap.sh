@@ -5,6 +5,7 @@ COMPONENT="$1"
 
 if [ -z "$COMPONENT" ]; then
   echo "Usage....................../////////////: $0 <component>"
+  echo "1111111111111111111111":$1"
   exit 1
 fi
 

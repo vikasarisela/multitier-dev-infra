@@ -1,11 +1,13 @@
 resource "aws_instance" "terraform" {
-  ami           = "ami-0055977a6e828a4f4"
+  ami           = local.ami_id
 
   instance_type = var.instance_type
   subnet_id =  local.public_subnet_id
   vpc_security_group_ids = [local.bastion_sg_id]
+
+  user_data = file("bastion.sh")
   tags = {
-    Name = "example_ec2"
+    Name = "bastion"
     terraform = true
   }
 }

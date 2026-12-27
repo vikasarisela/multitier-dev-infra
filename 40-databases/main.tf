@@ -37,8 +37,89 @@ resource "terraform_data" "mongodb" {
   }
 
 }
+
+#===============================================================redis================
+resource "aws_instance" "redis" {
+  ami        = local.ami_id
+
+  instance_type = var.instance_type
+  subnet_id =  local.database_subnet_id
+  vpc_security_group_ids = [local.redis_sg_id]
+  tags = merge(local.common_tags, {
+    Name = "${local.common_name_suffix}-redis"
+  })
+}
+
+
+resource "terraform_data" "redis" {
+  triggers_replace = [
+    aws_instance.redis.id
+  ]
+
+  connection {
+    type        = "ssh"
+    user        = "ec2-user"                        
+    password = "DevOps321"   
+    host        = aws_instance.redis.private_ip      
+  }
+  
+   # 2. Copy the local file to the server
+  provisioner "file" {
+    source      = "${path.module}/bootstrap.sh"          # Path on your laptop / CI machine
+    destination = "/tmp/bootstrap.sh"     # Path on the remote EC2 server
+  }
+
+  provisioner "remote-exec" {
+    inline = [ 
+      "sudo mkdir -p /opt/roboshop/ansible",
+      "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
+      "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
+      "sudo /opt/roboshop/ansible/bootstrap.sh 'redis'"
+     ]
+  }
+
+}
   
 
+#===========================================rabbitmq===========================
+resource "aws_instance" "rabbitmq" {
+  ami        = local.ami_id
+
+  instance_type = var.instance_type
+  subnet_id =  local.database_subnet_id
+  vpc_security_group_ids = [local.rabbimq_sg_id]
+  tags = merge(local.common_tags, {
+    Name = "${local.common_name_suffix}-redis"
+  })
+}
 
 
+resource "terraform_data" "redis" {
+  triggers_replace = [
+    aws_instance.rabbitmq.id
+  ]
+
+  connection {
+    type        = "ssh"
+    user        = "ec2-user"                        
+    password = "DevOps321"   
+    host        = aws_instance.rabbitmq.private_ip      
+  }
+  
+   # 2. Copy the local file to the server
+  provisioner "file" {
+    source      = "${path.module}/bootstrap.sh"          # Path on your laptop / CI machine
+    destination = "/tmp/bootstrap.sh"     # Path on the remote EC2 server
+  }
+
+  provisioner "remote-exec" {
+    inline = [ 
+      "sudo mkdir -p /opt/roboshop/ansible",
+      "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
+      "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
+      "sudo /opt/roboshop/ansible/bootstrap.sh 'rabbitmq'"
+     ]
+  }
+
+}
 
