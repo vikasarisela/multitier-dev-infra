@@ -132,21 +132,21 @@ resource "aws_instance" "mysql" {
   instance_type = var.instance_type
   subnet_id =  local.database_subnet_id
   vpc_security_group_ids = [local.mysql_sg_id]
-  # iam_instance_profile = aws_iam_instance_profile.mysql.name
+  iam_instance_profile = aws_iam_instance_profile.mysql.name
   
-  # metadata_options {
-  #   http_endpoint = "enabled"
-  #   http_tokens   = "optional"
-  # }
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "optional"
+  }
   tags = merge(local.common_tags, {
     Name = "${local.common_name_suffix}-mysql"
   })
 }
 
-# resource "aws_iam_instance_profile" "mysql" {
-#   name = "mysql"
-#   role = "EC2SSMParameterStore"
-# }
+resource "aws_iam_instance_profile" "mysql" {
+  name = "mysql"
+  role = "EC2SSMParameterStore"
+}
 
 resource "terraform_data" "mysql" {
   triggers_replace = [
