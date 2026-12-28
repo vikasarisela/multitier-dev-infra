@@ -32,7 +32,7 @@ resource "terraform_data" "mongodb" {
       "sudo mkdir -p /opt/roboshop/ansible",
       "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
       "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
-      "sudo /opt/roboshop/ansible/bootstrap.sh 'mongodb'"
+      "sudo /opt/roboshop/ansible/bootstrap.sh mongodb ${var.environment}"
      ]
   }
 
@@ -74,7 +74,7 @@ resource "terraform_data" "redis" {
       "sudo mkdir -p /opt/roboshop/ansible",
       "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
       "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
-      "sudo /opt/roboshop/ansible/bootstrap.sh 'redis'"
+      "sudo /opt/roboshop/ansible/bootstrap.sh redis ${var.environment}"
      ]
   }
 
@@ -117,7 +117,7 @@ resource "terraform_data" "rabbitmq" {
       "sudo mkdir -p /opt/roboshop/ansible",
       "sudo mv /tmp/bootstrap.sh /opt/roboshop/ansible/bootstrap.sh",
       "sudo chmod +x /opt/roboshop/ansible/bootstrap.sh",
-      "sudo /opt/roboshop/ansible/bootstrap.sh 'rabbitmq'"
+      "sudo /opt/roboshop/ansible/bootstrap.sh rabbitmq ${var.environment}"
      ]
   }
 
