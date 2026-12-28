@@ -45,7 +45,7 @@ resource "aws_ec2_instance_state" "catalogue_state" {
 }
 
 # 3. Take the AMI snapshot once stopped
-resource "aws_ami_from_instance" "catalogue_ami" {
+resource "aws_ami_from_instance" "catalogue" {
   name          = "${local.common_name_suffix}-catalogue-ami"
   source_instance_id = aws_instance.catagloue.id
 
@@ -74,25 +74,70 @@ resource "aws_lb" "catagloue" {
     Environment = "production"
   }
 }
-resource "aws_lb_target_group" "test" {
-  name     = "${local.common_name_suffix}-catalogue-targetgroup"
-  port     = 80
+
+
+resource "aws_lb_target_group" "catalogue" {
+  name     = "${local.common_name_suffix}-catalogue"
+  port     = 8080
   protocol = "HTTP"
   vpc_id   = local.vpc_id
+  deregistration_delay = 60 # waiting period before deleting the instance
 
-health_check {
-    enabled             = true
-    path                = "/health"
-    protocol            = "HTTP"
-    port                = "traffic-port" # Uses the same port as the target group (80)
-    matcher             = "200"          # HTTP status code(s) considered healthy (e.g., "200" or "200-299")
-    interval            = 30             # Seconds between health checks
-    timeout             = 5              # Seconds to wait before failing a check
-    healthy_threshold   = 3              # Consecutive successes needed to mark healthy
-    unhealthy_threshold = 3              # Consecutive failures needed to mark unhealthy
+  health_check {
+    healthy_threshold = 2
+    interval = 10
+    matcher = "200-299"
+    path = "/health"
+    port = 8080
+    protocol = "HTTP" 
+    timeout = 2
+    unhealthy_threshold = 2
+  }
+}
+
+ resource "aws_launch_template" "catalogue" {
+  name = "${local.common_name_suffix}-catalogue"
+  image_id = aws_ami_from_instance.catalogue.id
+
+  instance_initiated_shutdown_behavior = "terminate"
+  #only handles clean OS shutdowns (someone or a script runs shutdown inside Linux).
+  instance_type = "t3.micro"
+
+  vpc_security_group_ids = [local.catalogue_sg_id]
+
+  # when we run terraform apply again, a new version will be created with new AMI ID
+  update_default_version = true
+
+  # tags attached to the instance
+  tag_specifications {
+    resource_type = "instance"
+
+    tags = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name_suffix}-catalogue"
+      }
+    )
   }
 
-  tags = {
-    Environment = "production"
+  # tags attached to the volume created by instance
+  tag_specifications {
+    resource_type = "volume"
+
+    tags = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name_suffix}-catalogue"
+      }
+    )
   }
+
+  # tags attached to the launch template
+  tags = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name_suffix}-catalogue"
+      }
+  )
+
 }
