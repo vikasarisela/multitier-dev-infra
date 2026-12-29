@@ -61,22 +61,13 @@ resource "aws_ami_from_instance" "catalogue" {
 }
 
 # ========================================
-resource "aws_lb" "catagloue" {
-  name               = "${local.common_name_suffix}-catalogue-alb"
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [local.backend_sg_id]
-  subnets            = local.backend_subnet_id
 
-  enable_deletion_protection = true
-
-  tags = {
-    Environment = "production"
-  }
-}
 
 
 resource "aws_lb_target_group" "catalogue" {
+  
+	#It is just a virtual list of IP addresses/instance IDs that the ALB forwards traffic to.
+
   name     = "${local.common_name_suffix}-catalogue"
   port     = 8080
   protocol = "HTTP"
@@ -104,6 +95,7 @@ resource "aws_lb_target_group" "catalogue" {
   instance_type = "t3.micro"
 
   vpc_security_group_ids = [local.catalogue_sg_id]
+
 
   # when we run terraform apply again, a new version will be created with new AMI ID
   update_default_version = true
@@ -140,4 +132,79 @@ resource "aws_lb_target_group" "catalogue" {
       }
   )
 
+}
+
+
+resource "aws_autoscaling_group" "catalogue" {
+  #1 ASG resource, and that single ASG manages EC2 instances in both us-east-1a and us-east-1b simultaneously
+  name                      = "${local.common_name_suffix}-catalogue"
+  max_size                  = 10
+  min_size                  = 1
+  health_check_grace_period = 100
+  health_check_type         = "ELB"
+  desired_capacity          = 1 
+  force_delete              = false
+  launch_template {
+    id      = aws_launch_template.catalogue.id
+    version = aws_launch_template.catalogue.latest_version
+  }
+  vpc_zone_identifier       = local.backend_subnet_ids
+  target_group_arns = [aws_lb_target_group.catalogue.arn]
+
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50 # atleast 50% of the instances should be up and running
+    }
+    triggers = ["launch_template"]
+  }
+  
+  dynamic "tag" {  # we will get the iterator with name as tag
+    for_each = merge(
+      local.common_tags,
+      {
+        Name = "${local.common_name_suffix}-catalogue"
+      }
+    )
+    content {
+      key                 = tag.key
+      value               = tag.value
+      propagate_at_launch = true
+    }
+  }
+
+  timeouts {
+    delete = "15m"
+  }
+
+}
+
+resource "aws_autoscaling_policy" "catalogue" {
+  autoscaling_group_name = aws_autoscaling_group.catalogue.name
+  name                   = "${local.common_name_suffix}-catalogue"
+  policy_type            = "TargetTrackingScaling"
+
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+
+    target_value = 75.0
+  }
+}
+
+resource "aws_lb_listener_rule" "catalogue" {
+  listener_arn = local.backend_alb_listener_arn
+  priority     = 10
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.catalogue.arn
+  }
+
+  condition {
+    host_header {
+      values = ["catalogue.backend-alb-${var.environment}.${var.domain_name}"]
+    }
+  }
 }

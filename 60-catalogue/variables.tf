@@ -17,3 +17,14 @@ variable "environment" {
   type = string
   default = "dev"
 }
+
+variable "domain_name" {
+  type = string
+  default = "devopslearning.fun"
+}
+
+
+variable "zone_id" {
+  type = string
+  default = "Z014834733LO08D12AXOV"
+}
